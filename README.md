@@ -53,12 +53,12 @@ There is no pathfinding. The speed points straight at the goal, and the sandbox 
 | Part | Checked | Not checked |
 | :-- | :-- | :-- |
 | Godot export | Played in Godot 3.5.2: 20 monsters in recorded fights and 24 random ones, compared with the sandbox tick by tick | Running in Godot 4. Only the syntax was checked, with gdtoolkit. `example_enemy.gd` has never been run. |
-| C# export | The same comparison on .NET 8, compiled as C# 9 | Running inside Unity or Godot .NET |
+| C# export | The same comparison on .NET 10, compiled as C# 9 | Running inside Unity or Godot .NET |
 | BehaviorTree.CPP XML | Read back with an XML parser, rebuilt into the same tree, and played with the same result | Loading it in BehaviorTree.CPP or Groot2. You write the leaf nodes yourself. |
 | Asking a model with a key | The request, the errors and bad answers, with a stand-in for the network | A real model. Nobody has measured how good the monsters are. |
 | The page | Its behavior, in jsdom | How it looks and feels. No person has tried it by hand yet, on a phone or in a desktop browser. |
 
-`npm test` runs everything in the middle column. The Godot and C# parts are skipped if `godot3-server`, `gdtoolkit` or the .NET 8 SDK are missing.
+`npm test` runs everything in the middle column. The Godot and C# parts are skipped if `godot3-server`, `gdtoolkit` or the .NET 10 SDK are missing.
 
 ## Your key and other people's text
 
