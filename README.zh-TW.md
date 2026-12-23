@@ -53,12 +53,12 @@ func _physics_process(delta):
 | 部分 | 驗證過 | 還沒驗證 |
 | :-- | :-- | :-- |
 | Godot 匯出 | 在 Godot 3.5.2 實際跑：20 隻怪物的實戰紀錄加 24 隻隨機怪物，逐個 tick 和沙盒比對 | 在 Godot 4 執行。只用 gdtoolkit 查過語法，`example_enemy.gd` 沒有實際跑過。 |
-| C# 匯出 | 在 .NET 8 做同樣的比對，用 C# 9 編譯 | 在 Unity 或 Godot .NET 裡執行 |
+| C# 匯出 | 在 .NET 10 做同樣的比對，用 C# 9 編譯 | 在 Unity 或 Godot .NET 裡執行 |
 | BehaviorTree.CPP 的 XML | 用 XML 解析器讀回，重建成同一棵樹，跑出來的結果也相同 | 用 BehaviorTree.CPP 或 Groot2 載入。葉節點要自己寫。 |
 | 用金鑰問模型 | 用假的網路測過請求、錯誤和不合格的回答 | 真的模型。做出來的怪物品質沒有量過。 |
 | 頁面 | 在 jsdom 測過操作 | 畫面和手感。還沒有真人親手試過，手機和電腦瀏覽器都沒有。 |
 
-`npm test` 會把中間那一欄全部跑一遍。沒有裝 `godot3-server`、`gdtoolkit` 或 .NET 8 SDK 時，會跳過 Godot 和 C# 的部分。
+`npm test` 會把中間那一欄全部跑一遍。沒有裝 `godot3-server`、`gdtoolkit` 或 .NET 10 SDK 時，會跳過 Godot 和 C# 的部分。
 
 ## 金鑰和別人寫的內容
 

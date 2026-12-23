@@ -58,13 +58,13 @@ export const TARGET_NAMES: Record<Target, string> = { godot: 'Godot', csharp: 'C
 export const TARGET_NOTES: Record<Lang, Record<Target, string>> = {
   en: {
     godot: 'Put the three files in one folder. Exports were played in Godot 3.5.2 and match this sandbox. For Godot 4 only the syntax was checked.',
-    csharp: 'Both files are plain C# with no engine types. Exports were run on .NET 8 and match this sandbox. They have not been run inside Unity.',
+    csharp: 'Both files are plain C# with no engine types. Exports were run on .NET 10 and match this sandbox. They have not been run inside Unity.',
     xml: 'Holds the tree, not the moves: you write the leaf nodes. The XML was read back and matches, but it has not been loaded in BehaviorTree.CPP or Groot2.',
     json: 'The format this page reads. Paste it back further down to carry on later.',
   },
   zh: {
     godot: '三個檔案放在同一個資料夾。匯出檔在 Godot 3.5.2 實際跑過，行為和這個沙盒一致。Godot 4 只檢查過語法。',
-    csharp: '兩個檔案都是純 C#，沒有用到引擎的型別。匯出檔在 .NET 8 實際跑過，行為和這個沙盒一致。還沒在 Unity 裡跑過。',
+    csharp: '兩個檔案都是純 C#，沒有用到引擎的型別。匯出檔在 .NET 10 實際跑過，行為和這個沙盒一致。還沒在 Unity 裡跑過。',
     xml: '只有樹，沒有動作：葉節點要自己寫。XML 讀回來比對過，內容一致，但還沒用 BehaviorTree.CPP 或 Groot2 開過。',
     json: '這個頁面讀得懂的格式，貼到下面就能接著改。',
   },
