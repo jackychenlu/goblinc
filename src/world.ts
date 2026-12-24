@@ -23,6 +23,8 @@ export interface Puff { x: number; y: number; r: number; age: number; kind: 'bur
 /** What the player wants: a direction with length 0 to 1, and whether to swing. */
 export interface Wish { x: number; y: number; swing: boolean }
 
+const girth = (m: Monster) => 0.42 * Math.sqrt(m.look.size);
+
 export class World {
   hero = { x: 1.8, y: 5.2, facing: 0, health: HERO.health, safe: 0, swing: 0, gone: 0, moving: false };
   mobs: Mob[] = [];
@@ -37,7 +39,7 @@ export class World {
     const homes = [[8, 5], [6.8, 3.3], [7, 6.7], [10.3, 4.9]];
     for (let i = 0; i < monster.count; i++) {
       const [homeX, homeY] = homes[i];
-      const m = { homeX, homeY, r: 0.42 * Math.sqrt(monster.look.size), lives: 0 } as Mob;
+      const m = { homeX, homeY, r: girth(monster), lives: 0 } as Mob;
       this.wake(m);
       this.mobs.push(m);
     }
@@ -55,6 +57,7 @@ export class World {
       m.health = Math.min(monster.health, (m.health / this.monster.health) * monster.health);
       m.brain = new Brain(compile(monster), this.seed + 101 * ++this.lives);
       m.brain.facing = facing;
+      m.r = girth(monster);
     }
     this.monster = monster;
   }

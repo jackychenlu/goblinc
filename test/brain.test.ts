@@ -124,3 +124,11 @@ describe('the twenty', () => {
     expect(w.monster.rules[w.mobs[0].brain.rule].name).toBe('Alone! Run!');
   });
 });
+
+it('a new size counts in a fight that is already going on', () => {
+  const small = PRESETS[0].build('en'), big = parseMonster({ ...small, look: { ...small.look, size: 2 } });
+  const world = new World(small);
+  world.retune(big);
+  expect(world.mobs[0].r).toBeCloseTo(new World(big).mobs[0].r);
+  expect(world.mobs[0].r).toBeGreaterThan(new World(small).mobs[0].r);
+});
