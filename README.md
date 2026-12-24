@@ -25,6 +25,7 @@ npm run dev
 
 - **Type a sentence.** English and Chinese work. This uses a fixed list of phrases and no model, so it is free and instant. It shows which words it used and which it skipped.
 - **Start from one of 20 monsters.** Each one shows a different idea: a statue that moves only when you look away, a pack that takes turns, a coward, a bomb.
+- **Build it yourself.** **Edit rules and looks** adds rules, conditions and actions from lists, and changes the name, shape, color, health and number. No JSON needed. **Keep this one** puts a monster on your own shelf, in this browser.
 - **Change the numbers and the order of the rules.** The monster changes its mind while you watch, and the rule it is on lights up.
 - **Use a language model for wilder ideas.** Copy the instructions into any chatbot and paste the answer back, or use your own Anthropic API key.
 - **Export** to Godot, C#, BehaviorTree.CPP XML or JSON.

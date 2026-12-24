@@ -40,7 +40,10 @@
     <div id="card">
       <div class="title"><h2 id="name"></h2><button id="undo" class="quiet" data-t="undo"></button></div>
       <p id="about"></p>
+      <div class="row tools"><button id="edit" class="quiet" aria-pressed="false" data-t="edit"></button><button id="keep" class="quiet" data-t="keep"></button><span id="kept" role="status"></span></div>
+      <div id="body" hidden></div>
       <ol id="rules"></ol>
+      <button id="addRule" class="quiet" data-t="addRule" hidden></button>
       <p class="small" data-t="rulesHint"></p>
       <p id="oops" role="alert"></p>
     </div>
@@ -49,6 +52,10 @@
 
 <section id="zoo" class="dark">
   <div class="in">
+    <div id="mineBox" hidden>
+      <h2 data-t="mine"></h2>
+      <div id="mine"></div>
+    </div>
     <h2 data-t="zoo"></h2>
     <div id="presets"></div>
   </div>

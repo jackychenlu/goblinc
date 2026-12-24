@@ -3,12 +3,12 @@ import runtimeCs from '../runtimes/csharp/Goblinc.cs?raw';
 import runtimeGd from '../runtimes/godot/goblinc.gd?raw';
 import { drawMonster, drawWorld } from './draw';
 import { TARGETS, exportMonster, fileName, type Target } from './export';
-import { leaf, type Lang } from './leaves';
-import { MonsterError, lint, parseMonster, readMonster, type Monster } from './monster';
+import { leaf, names, type Lang, type LeafName } from './leaves';
+import { LIMITS, MonsterError, SHAPES, lint, parseMonster, readMonster, type Monster } from './monster';
 import { understand } from './phrases';
 import { PRESETS } from './presets';
 import { prompt } from './prompt';
-import { IDEAS, TARGET_NAMES, TARGET_NOTES, WORDS } from './words';
+import { IDEAS, SHAPE_NAMES, TARGET_NAMES, TARGET_NOTES, WORDS } from './words';
 import { H, Understudy, W, World, type Wish } from './world';
 
 const EMBED = import.meta.env.MODE === 'embed';
@@ -73,16 +73,96 @@ function sentenceFor(step: Record<string, unknown>, name: string, label: string,
   });
 }
 
+// ---- the editor: everything a rule can hold, picked from lists ----
+let editing = false;
+/** A small button that does one thing to the monster. */
+function tool(sign: string, title: string, about: string, change: (m: Monster) => void): HTMLButtonElement {
+  const b = make('button', sign, 'tool');
+  b.title = title;
+  b.setAttribute('aria-label', `${title}: ${about}`);
+  b.onclick = () => edit(change);
+  return b;
+}
+/** The label of a condition or action with its usual numbers filled in. */
+const plain = (name: LeafName) => leaf(name).label[lang].replace(/\{(\w+)\}/g, (_, k: string) => String(leaf(name).params[k].def));
+/** A list to add something from. */
+function adder(kind: 'check' | 'act', first: string, about: string, add: (m: Monster, name: LeafName) => void): HTMLSelectElement {
+  const s = make('select');
+  s.append(new Option(first, ''), ...names(kind).map((n) => new Option(plain(n), n)));
+  s.setAttribute('aria-label', `${first} ${about}`);
+  s.onchange = () => { if (s.value) edit((m) => add(m, s.value as LeafName)); };
+  return s;
+}
+function words(value: string, label: string, id: string, max: number, put: (v: string) => void): HTMLInputElement {
+  const input = make('input', '', 'words');
+  Object.assign(input, { type: 'text', value, id, maxLength: max });
+  input.setAttribute('aria-label', label);
+  input.onchange = () => put(input.value);
+  return input;
+}
+function tick(label: string, on: boolean, id: string, put: (on: boolean) => void): HTMLLabelElement {
+  const l = make('label', '', 'tick'), input = make('input');
+  Object.assign(input, { type: 'checkbox', checked: on, id });
+  input.onchange = () => put(input.checked);
+  l.append(input, ` ${label}`);
+  return l;
+}
+
+/** Name, looks, health and number of the monster. */
+function drawBody(): void {
+  const box = $('body');
+  box.hidden = !editing;
+  $('addRule').hidden = !editing || monster.rules.length >= LIMITS.rules;
+  $('edit').setAttribute('aria-pressed', String(editing));
+  if (!editing) { box.replaceChildren(); return; }
+  const field = (label: string, input: HTMLInputElement | HTMLSelectElement) => { const l = make('label', label); l.append(input); return l; };
+  const number = (label: string, id: string, min: number, max: number, step: string, value: number, put: (m: Monster, v: number) => void) => {
+    const input = make('input');
+    Object.assign(input, { type: 'number', id, min: String(min), max: String(max), step, value: String(value) });
+    input.onchange = () => { if (input.value.trim()) edit((m) => put(m, Number(input.value))); else drawCard(); };
+    return field(label, input);
+  };
+  const shape = make('select');
+  shape.id = 'b-shape';
+  shape.append(...SHAPES.map((s) => new Option(SHAPE_NAMES[lang][s], s)));
+  shape.value = monster.look.shape;
+  shape.onchange = () => edit((m) => { m.look.shape = shape.value as Monster['look']['shape']; });
+  const color = make('input');
+  Object.assign(color, { type: 'color', id: 'b-color', value: monster.look.color });
+  color.onchange = () => edit((m) => { m.look.color = color.value; });
+  box.replaceChildren(
+    field(w().bodyName, words(monster.name, w().bodyName, 'b-name', LIMITS.name, (v) => edit((m) => { m.name = v; }))),
+    field(w().shape, shape), field(w().color, color),
+    number(w().size, 'b-size', 0.5, 2, '0.1', monster.look.size, (m, v) => { m.look.size = v; }),
+    number(w().eyes, 'b-eyes', 1, 5, '1', monster.look.eyes, (m, v) => { m.look.eyes = v; }),
+    number(w().horns, 'b-horns', 0, 3, '1', monster.look.horns, (m, v) => { m.look.horns = v; }),
+    number(w().health, 'b-health', 1, 1000, '1', monster.health, (m, v) => { m.health = v; }),
+    number(w().count, 'b-count', 1, 4, '1', monster.count, (m, v) => { m.count = v; }),
+  );
+}
+$('edit').onclick = () => { editing = !editing; drawCard(); };
+$('addRule').onclick = () => {
+  // A last rule without conditions catches everything, so a new one goes in front of it.
+  const at = monster.rules.length - (monster.rules.at(-1)!.when.length ? 0 : 1);
+  edit((m) => { m.rules.splice(at, 0, { name: w().newRule, when: [{ check: 'player_within' }], do: [{ act: 'chase' }] }); });
+  const name = $<HTMLInputElement>(`r${at}-name`);
+  name.focus();
+  name.select();
+};
+
 function drawCard(): void {
   const focus = document.activeElement?.id;
   $('name').textContent = monster.name;
   $('about').textContent = monster.about;
   $<HTMLButtonElement>('undo').disabled = !past.length;
+  $('kept').textContent = '';
+  drawBody();
   const warnings = lint(monster), list = $('rules');
   list.replaceChildren();
   marks = monster.rules.map((r, i) => {
     const li = make('li'), head = make('header'), steps: HTMLElement[] = [];
-    head.append(make('strong', `${i + 1}. ${r.name}`));
+    if (editing) head.append(make('strong', `${i + 1}.`, 'nr'), words(r.name, w().ruleName, `r${i}-name`, LIMITS.name, (v) => edit((m) => { m.rules[i].name = v; })));
+    else head.append(make('strong', `${i + 1}. ${r.name}`));
     if (i) { const b = make('button', '↑'); b.title = w().up; b.setAttribute('aria-label', `${w().up}: ${r.name}`); b.onclick = () => edit((m) => { m.rules.splice(i - 1, 0, m.rules.splice(i, 1)[0]); }); head.append(b); }
     if (monster.rules.length > 1) { const b = make('button', '×'); b.title = w().remove; b.setAttribute('aria-label', `${w().remove}: ${r.name}`); b.onclick = () => edit((m) => { m.rules.splice(i, 1); }); head.append(b); }
     li.append(head);
@@ -90,17 +170,28 @@ function drawCard(): void {
     r.when.forEach((c, k) => {
       const p = make('p');
       p.append(make('span', `${k ? w().and : w().when} ${c.not ? w().not : ''} `), ...sentenceFor(c, c.check, leaf(c.check).label[lang], (key, v) => edit((m) => { m.rules[i].when[k][key] = v; }), `r${i}w${k}`));
+      if (editing) p.append(tool('⇄', w().flip, r.name, (m) => { m.rules[i].when[k].not = !c.not; }), tool('×', w().remove, plain(c.check), (m) => { m.rules[i].when.splice(k, 1); }));
       li.append(p);
     });
+    if (editing && r.when.length < LIMITS.when) li.append(adder('check', w().addWhen, r.name, (m, check) => { m.rules[i].when.push({ check }); }));
     r.do.forEach((a, k) => {
       const p = make('p');
       p.append(make('span', `${w().then} `), ...sentenceFor(a, a.act, leaf(a.act).label[lang], (key, v) => edit((m) => { m.rules[i].do[k][key] = v; }), `r${i}d${k}`));
-      if (a.say) p.append(lang === 'zh' ? `，喊「${a.say}」` : `, saying “${a.say}”`);
+      if (editing) {
+        if (leaf(a.act).text) p.append(' ', words(a.say ?? '', w().sayWhat, `r${i}d${k}-say`, LIMITS.say, (v) => edit((m) => { m.rules[i].do[k].say = v; })));
+        if (k) p.append(tool('↑', w().earlier, plain(a.act), (m) => { m.rules[i].do.splice(k - 1, 0, m.rules[i].do.splice(k, 1)[0]); }));
+        if (r.do.length > 1) p.append(tool('×', w().remove, plain(a.act), (m) => { m.rules[i].do.splice(k, 1); }));
+      } else if (a.say) p.append(lang === 'zh' ? `，喊「${a.say}」` : `, saying “${a.say}”`);
       steps.push(p);
       li.append(p);
     });
+    if (editing && r.do.length < LIMITS.do) li.append(adder('act', w().addDo, r.name, (m, act) => { m.rules[i].do.push({ act }); }));
     if (r.every) { const p = make('p'); p.append(...sentenceFor({ seconds: r.every }, 'every', w().every, (_, v) => edit((m) => { m.rules[i].every = v; }), `r${i}e`)); li.append(p); }
-    if (r.commit) { const p = make('p'); p.append(make('span', w().commit)); li.append(p); }
+    if (editing) {
+      const p = make('p');
+      p.append(tick(w().limit, !!r.every, `r${i}-every`, (on) => edit((m) => { m.rules[i].every = on ? 2 : 0; })), tick(w().finish, !!r.commit, `r${i}-commit`, (on) => edit((m) => { m.rules[i].commit = on; })));
+      li.append(p);
+    } else if (r.commit) { const p = make('p'); p.append(make('span', w().commit)); li.append(p); }
     for (const x of warnings.filter((v) => v.rule === i)) {
       const by = x.kind === 'never' ? monster.rules[x.by].name : leaf(r.do[x.by].act).short[lang];
       li.append(make('p', fill(x.kind === 'never' ? w().never : w().afterEndless, by), 'warn'));
@@ -109,7 +200,7 @@ function drawCard(): void {
     return { li, steps };
   });
   lit = '';
-  if (focus && /^r\d/.test(focus)) document.getElementById(focus)?.focus({ preventScroll: true });
+  if (focus && /^(r\d|b-)/.test(focus)) document.getElementById(focus)?.focus({ preventScroll: true });
 }
 
 let lit = '';
@@ -126,14 +217,18 @@ function highlight(): void {
 }
 
 // ---- presets ----
+function portrait(look: Monster['look']): HTMLCanvasElement {
+  const c = make('canvas');
+  c.width = c.height = 168;
+  const g = c.getContext('2d');
+  if (g) { g.scale(168 / 1.9, 168 / 1.9); g.translate(0.95, 1.08); drawMonster(g, look, { facing: 0.6, t: 0.4 }); }
+  return c;
+}
 let thumbs: { id: string; button: HTMLButtonElement; label: Text }[] = [];
 function buildPresets(): void {
   thumbs = PRESETS.map((p) => {
-    const button = make('button'), c = make('canvas'), label = document.createTextNode('');
-    c.width = c.height = 168;
-    const g = c.getContext('2d');
-    if (g) { g.scale(168 / 1.9, 168 / 1.9); g.translate(0.95, 1.08); drawMonster(g, p.build('en').look, { facing: 0.6, t: 0.4 }); }
-    button.append(c, label);
+    const button = make('button'), label = document.createTextNode('');
+    button.append(portrait(p.build('en').look), label);
     button.onclick = () => { show(p.build(lang), p.id); $('stage').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); };
     $('presets').append(button);
     return { id: p.id, button, label };
@@ -147,6 +242,37 @@ function drawPresets(): void {
     x.button.setAttribute('aria-pressed', String(x.id === preset));
   }
 }
+
+// ---- the reader's own monsters, kept in this browser ----
+const MOST = 60;
+let mine: Monster[] = [];
+try {
+  const kept: unknown = JSON.parse(localStorage.getItem('goblinc-mine') ?? '[]');
+  for (const m of Array.isArray(kept) ? kept.slice(0, MOST) : []) try { mine.push(parseMonster(m)); } catch { /* from a newer version, or damaged */ }
+} catch { /* nothing kept, or no storage here */ }
+function keepMine(next: Monster[]): boolean {
+  try { localStorage.setItem('goblinc-mine', JSON.stringify(next)); } catch { return false; }
+  mine = next;
+  drawMine();
+  return true;
+}
+function drawMine(): void {
+  $('mineBox').hidden = !mine.length;
+  $('mine').replaceChildren(...mine.map((m, i) => {
+    const box = make('div'), button = make('button'), gone = make('button', '×', 'quiet');
+    button.append(portrait(m.look), m.name);
+    button.title = m.about;
+    button.onclick = () => { show(m, null); $('stage').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); };
+    gone.setAttribute('aria-label', w().forget.replace('{name}', () => m.name));
+    gone.onclick = () => { keepMine(mine.filter((_, k) => k !== i)); };
+    box.append(button, gone);
+    return box;
+  }));
+}
+$('keep').onclick = () => {
+  // The same name again is the next version of the same monster.
+  $('kept').textContent = keepMine([monster, ...mine.filter((m) => m.name !== monster.name)].slice(0, MOST)) ? w().kept : w().keptFail;
+};
 
 // ---- export ----
 let target: Target = 'godot', file = 0;
@@ -344,7 +470,7 @@ function speak(): void {
   view.setAttribute('aria-label', monster.name);
   sentence.placeholder = IDEAS[lang][0];
   $('ideas').replaceChildren(...IDEAS[lang].map((s) => { const b = make('button', s); b.type = 'button'; b.onclick = () => { sentence.value = s; fromSentence(); }; return b; }));
-  drawPlay(); drawCard(); drawPresets(); drawExport();
+  drawPlay(); drawCard(); drawPresets(); drawMine(); drawExport();
 }
 $('lang').onclick = () => {
   lang = lang === 'zh' ? 'en' : 'zh';
