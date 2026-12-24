@@ -1,5 +1,6 @@
 import type { Lang } from './leaves';
 import type { Target } from './export';
+import type { SHAPES } from './monster';
 
 export const WORDS = {
   en: {
@@ -10,6 +11,10 @@ export const WORDS = {
     rulesHint: 'The first rule that fits wins, over and over. Change a number and it counts at once.',
     when: 'When', always: 'Otherwise', and: 'and', not: 'not:', then: 'Then', every: 'At most once every {seconds} s', commit: 'Finishes once started',
     up: 'Move up', remove: 'Remove', never: 'Never runs, because “{by}” always goes first.', afterEndless: 'The steps after “{by}” never run, because it does not end.',
+    edit: 'Edit rules and looks', addRule: '+ Add a rule', newRule: 'New rule', addWhen: '+ add a condition…', addDo: '+ add an action…', flip: 'Turn into the opposite',
+    ruleName: 'Rule name', sayWhat: 'What it says', limit: 'limit how often', finish: 'finish once started', earlier: 'Do it earlier',
+    bodyName: 'Name', shape: 'Shape', color: 'Color', size: 'Size', eyes: 'Eyes', horns: 'Horns', health: 'Health', count: 'How many',
+    keep: 'Keep this one', kept: 'Kept below.', keptFail: 'This browser would not keep it. Copy the Goblinc JSON instead.', mine: 'Your monsters', forget: 'Remove {name}',
     zoo: 'Twenty to start from',
     take: 'Take it home', takeWhy: 'The runtime works out the moves. Your game tells it where everyone is and applies the speed and hits it answers with.',
     copy: 'Copy', copied: 'Copied', copyFail: 'Could not copy. Select the text instead.', download: 'Download',
@@ -32,6 +37,10 @@ export const WORDS = {
     rulesHint: '由上往下，第一條符合的規則先做，而且隨時重新判斷。改數字馬上生效。',
     when: '當', always: '其他時候', and: '而且', not: '不是：', then: '就', every: '最多每 {seconds} 秒一次', commit: '開始了就做完',
     up: '往上移', remove: '刪除', never: '永遠輪不到，因為「{by}」一定先做。', afterEndless: '「{by}」不會結束，後面的步驟做不到。',
+    edit: '編輯規則和外觀', addRule: '＋ 加一條規則', newRule: '新規則', addWhen: '＋ 加條件…', addDo: '＋ 加動作…', flip: '改成相反',
+    ruleName: '規則名稱', sayWhat: '喊什麼', limit: '限制多久一次', finish: '開始了就做完', earlier: '提前做',
+    bodyName: '名字', shape: '外形', color: '顏色', size: '大小', eyes: '眼睛', horns: '角', health: '血量', count: '幾隻',
+    keep: '留住這隻', kept: '放在下面了。', keptFail: '這個瀏覽器存不下來，請改用複製 Goblinc JSON。', mine: '你的怪物', forget: '移除 {name}',
     zoo: '20 隻現成怪物',
     take: '帶回你的遊戲', takeWhy: '執行檔會算出怪物想怎麼動。你的遊戲只要告訴它大家在哪裡，再套用它回答的速度和攻擊。',
     copy: '複製', copied: '已複製', copyFail: '沒辦法複製，請自己選取文字。', download: '下載',
@@ -47,6 +56,11 @@ export const WORDS = {
     broken: '這樣還不行：',
   },
 } satisfies Record<Lang, Record<string, string>>;
+
+export const SHAPE_NAMES: Record<Lang, Record<(typeof SHAPES)[number], string>> = {
+  en: { blob: 'blob', egg: 'egg', spike: 'spike', brick: 'brick', wisp: 'wisp', drop: 'drop' },
+  zh: { blob: '軟團', egg: '蛋', spike: '尖刺', brick: '方磚', wisp: '鬼火', drop: '水滴' },
+};
 
 export const IDEAS: Record<Lang, string[]> = {
   en: ['A shy goblin that throws stones and runs away when hurt', 'A huge slow troll that hides to heal when it is wounded', 'A statue that only moves when you look away', 'Three tiny wolves that circle you, then pounce', 'A sleeping bear that chases you if you hit it', 'A guard that patrols, yells and charges, and never runs away'],
